@@ -24,6 +24,7 @@ jobs:
           if gh release view "v$version" >/dev/null 2>&1; then echo 'exists=true' >> "$GITHUB_OUTPUT"; fi
         env:
           GH_TOKEN: ${{ github.token }}
+          GITHUB_TOKEN: ${{ github.token }}
       - name: Install, patch, package
         if: steps.version.outputs.exists != 'true'
         run: scripts/patch_fonts.sh --version "${{ steps.version.outputs.version }}" --all --yes
