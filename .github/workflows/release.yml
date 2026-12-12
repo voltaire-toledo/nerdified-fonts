@@ -9,6 +9,12 @@ on:
   schedule:
     - cron: '17 4 * * *'
   workflow_dispatch:
+    inputs:
+      force:
+        description: 'Force rebuild and upload even if the release tag already exists'
+        required: false
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -26,10 +32,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           GITHUB_TOKEN: ${{ github.token }}
       - name: Install, patch, package
-        if: steps.version.outputs.exists != 'true'
+        if: steps.version.outputs.exists != 'true' || inputs.force == true
         run: scripts/patch_fonts.sh --version "${{ steps.version.outputs.version }}" --all --yes
       - name: Publish family archives
-        if: steps.version.outputs.exists != 'true'
+        if: steps.version.outputs.exists != 'true' || inputs.force == true
         run: python3 scripts/publish_release.py "${{ steps.version.outputs.version }}"
         env:
           RELEASE_PROVIDER: github
